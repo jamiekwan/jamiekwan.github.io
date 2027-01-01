@@ -61,7 +61,7 @@ footer a{grid-column:1;grid-row:1;justify-self:start}
 #panel :focus-visible{outline-color:currentColor}
 .dragging #panel{pointer-events:none}
 .bar{display:flex;align-items:center;gap:8px;flex:none}
-.bar p{margin:0 auto 0 0;font:500 17px/1.3 Montserrat,sans-serif;letter-spacing:0;text-transform:none;padding-left:70px}   /* lines up with the text in a Threads embed, whose corners are 12px */
+.bar p{margin:0 auto 0 0;font:500 17px/1.3 Montserrat,sans-serif;letter-spacing:0;text-transform:none;padding-left:20px}   /* lines up with the profile photo in a Threads embed, whose corners are 12px */
 #out{gap:8px}
 #out svg{width:14px;height:14px;fill:currentColor;flex:none}
 .frame{position:relative;background:#fff;color:#333;border-radius:12px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
@@ -432,8 +432,6 @@ function fill(n) {
   const item = COLLECTION[n], id = threadOf(n), posts = THREADS[id], first = shown < 0;
   const link = post => `https://www.threads.com/@${HANDLE}/post/${post}`;
   $('title').textContent = item.title;
-  /* An odd number of posts opens with a single-post embed, whose text starts under the photo; the others start beside it */
-  $('title').style.paddingLeft = posts.length % 2 ? '20px' : ''; $('out').href = link(posts[0]);
   $('ghost').src = item.img;
   panel.style.visibility = 'visible'; panel.inert = false; cards[n].el.classList.add('out');
   if (first) $('close').focus({preventScroll: true});
