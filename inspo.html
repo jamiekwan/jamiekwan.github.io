@@ -79,7 +79,7 @@ footer a{grid-column:1;grid-row:1;justify-self:start}
 #words{position:relative;isolation:isolate;margin:0;padding:52px 0 0;font:400 16px/1.6 'Open Sans',sans-serif;letter-spacing:0;text-transform:none;color:#4c5563}
 /* the quote mark sits behind the words; opacity: 0 is invisible, 1 is solid */
 #words::before{content:"\201C";position:absolute;z-index:-1;left:-8px;top:-24px;height:120px;overflow:hidden;font:700 240px/1 Montserrat,sans-serif;letter-spacing:0;color:var(--blank);opacity:.1}
-@media(max-width:520px){header{padding:12px}h1{width:100%}footer{padding:12px 12px 16px;gap:8px}#hint{max-width:108px}#words{font-size:15px}#words::before{font-size:192px;top:-14px}#words{padding-top:44px}.bar button,.bar .btn{padding:8px 11px}}
+@media(max-width:520px){header{padding:12px}h1{width:100%}footer{padding:12px 12px 16px;gap:12px 8px}#hint{grid-column:1/-1}footer .btn,#feed{grid-row:2}#words{font-size:15px}#words::before{font-size:192px;top:-14px}#words{padding-top:44px}.bar button,.bar .btn{padding:8px 11px}}
 </style>
 </head>
 <body>
@@ -100,7 +100,7 @@ footer a{grid-column:1;grid-row:1;justify-self:start}
 </main>
 <footer>
   <a class="btn" href="https://jamiemkwan.com/">Back to home</a>
-  <p id="hint"></p>
+  <p id="hint">Pick a thread to unravel the thought</p>
   <a id="feed" href="https://www.threads.com/@jamiemkwan" target="_blank" rel="noopener" aria-label="Jamie on Threads"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#threads"/></svg></a>
 </footer>
 
@@ -238,18 +238,22 @@ const clamp = v => Math.max(0, Math.min(1, v));
 const smooth = v => v * v * (3 - 2 * v);
 const settle = v => 1 + 2 * Math.pow(v - 1, 3) + Math.pow(v - 1, 2);   /* small overshoot, like a nudge */
 
-/* Hover, in orbit only. The cursor is checked against the moving tiles on every frame, so a tile lets go once it drifts past. */
+/* Hover. The cursor is checked against the tiles on every frame, so in orbit a tile lets go once it drifts past. */
 const GROW = .06, LINE = .35;      /* how much a tile enlarges, and how visible the connecting lines are (0 to 1) */
+const FADE = .45, FADE_THREAD = .15;  /* on the wall, how far the other pictures fade, and those from the same thread */
 let mouse = null;
 addEventListener('pointermove', e => { mouse = e.pointerType === 'mouse' ? {x: e.clientX, y: e.clientY} : null; });
 document.documentElement.addEventListener('pointerleave', () => mouse = null);
 const siblings = cards.map((c, n) => cards.filter((o, m) => m !== n && threadOf(m) === threadOf(n)));
 const linePool = [];
 function hover(d) {
-  const on = mouse && !goal && !k && !down && wanted < 0 && !push;
+  const on = mouse && k === goal && !down && wanted < 0 && !push;
   const el = on ? document.elementFromPoint(mouse.x, mouse.y)?.closest('.card') : null;
-  for (const c of cards) {
+  for (const [at, c] of cards.entries()) {
     const to = c.el === el ? 1 : 0;
+    const fade = goal && el && !to ? (siblings[at].some(o => o.el === el) ? FADE_THREAD : FADE) : 0, now = c.fade || 0;
+    c.fade = still ? fade : now + (fade - now) * (1 - Math.pow(.88, d));
+    c.el.style.opacity = c.fade > .004 ? (1 - c.fade).toFixed(3) : '';
     c.hover = still ? to : to ? Math.min(1, (c.hover || 0) + .07 * d) : Math.max(0, (c.hover || 0) - .07 * d);
   }
 }
@@ -410,7 +414,7 @@ function show(state) {
   if (state === 'live') need = frames.reduce((sum, f) => sum + f.h, 0);
   if (state === 'saved') { wait.scrollTop = 0; fit(); }
 }
-function hint() { $('hint').style.visibility = wanted >= 0 ? 'hidden' : ''; $('hint').textContent = (goal ? '' : 'Drag to orbit. ') + (small ? 'Tap to open.' : 'Click a picture to open the thread.'); }
+function hint() { $('hint').style.visibility = wanted >= 0 ? 'hidden' : ''; }
 function open(n) { wanted = (n + COLLECTION.length) % COLLECTION.length; hint(); face(wanted); }
 function putBack() { wanted = -1; target = null; panel.inert = true; hint(); }
 function fill(n) {
