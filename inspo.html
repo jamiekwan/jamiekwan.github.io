@@ -228,7 +228,7 @@ for (let i = 0; i < TOTAL; i++) {
   el.addEventListener('focus', () => { if (el.matches(':focus-visible')) face(n); });
   }
   const p = points[i], inset = item ? 1 : .86;                /* placeholders sit just behind the pictures */
-  const t = {el, w, h, item, x: p.x * inset, y: p.y * inset, z: p.z * inset};
+  const t = {el, w, h, item, slot: 0, x: p.x * inset, y: p.y * inset, z: p.z * inset};
   stage.append(el); tiles.push(t); if (item) cards[n] = t;
 }
 
