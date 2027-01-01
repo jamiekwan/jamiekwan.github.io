@@ -431,7 +431,9 @@ function putBack() { wanted = -1; target = null; panel.inert = true; hint(); }
 function fill(n) {
   const item = COLLECTION[n], id = threadOf(n), posts = THREADS[id], first = shown < 0;
   const link = post => `https://www.threads.com/@${HANDLE}/post/${post}`;
-  $('title').textContent = item.title; $('out').href = link(posts[0]);
+  $('title').textContent = item.title;
+  /* An odd number of posts opens with a single-post embed, whose text starts under the photo; the others start beside it */
+  $('title').style.paddingLeft = posts.length % 2 ? '20px' : ''; $('out').href = link(posts[0]);
   $('ghost').src = item.img;
   panel.style.visibility = 'visible'; panel.inert = false; cards[n].el.classList.add('out');
   if (first) $('close').focus({preventScroll: true});
