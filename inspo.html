@@ -375,7 +375,7 @@ function setMode(wall) {
   $('pause').hidden = !!wall; $('pause').style.display = wall ? 'none' : '';
   hint(); if (wanted >= 0) face(wanted);
   stage.classList.toggle('wall', !!wall);
-  try { history.replaceState(null, '', location.pathname + location.search + (!!wall === small ? '' : wall ? '#wall' : '#orbit')); } catch {}
+  try { history.replaceState(null, '', location.pathname + location.search + (wall ? '#wall' : '')); } catch {}
 }
 $('mode').onclick = () => setMode(!goal);
 $('pause').onclick = () => { spin = !spin; playIcon(); };
@@ -459,8 +459,8 @@ addEventListener('keydown', e => {
 });
 
 hint(); measure();
-/* Phones open on the wall, larger screens on the orbit; #wall or #orbit in the address overrides that */
-if (location.hash === '#wall' || small && location.hash !== '#orbit') { setMode(true); k = 1; }
+/* Opens on the orbit; #wall at the end of the address opens the wall instead */
+if (location.hash === '#wall') { setMode(true); k = 1; }
 requestAnimationFrame(tick);
 </script>
 </body>
