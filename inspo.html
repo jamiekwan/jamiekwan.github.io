@@ -28,7 +28,7 @@ button:hover,.btn:hover{background:#262524}
 .tile{position:absolute;left:50%;top:50%;border:0;border-radius:3px;padding:9px;margin:0;display:block;white-space:normal;min-height:0;will-change:transform}
 .tile{padding:0;overflow:hidden}
 .card,.card:hover{background:#fff center/cover;cursor:inherit}
-.blank{background:var(--blank);opacity:.4;pointer-events:none}   /* placeholder see-through level: 0 is invisible, 1 is solid */
+.blank{background:var(--blank);opacity:.4;pointer-events:none}
 .tile::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--shade,0)}
 #stage:not(.drag) .card{cursor:pointer}
 footer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:12px 20px 18px;color:#fff;z-index:2}
@@ -275,16 +275,19 @@ function drawLines() {             /* from the hovered tile's edge to the edge o
 let W, H, cols, rows;
 function measure() {
   W = stage.clientWidth; H = stage.clientHeight;
-  cols = Math.max(3, Math.round(Math.sqrt(TOTAL * W / H))); rows = Math.ceil(TOTAL / cols);
-  /* Hang the pictures evenly across the wall, then fill the gaps with placeholders */
-  const free = new Set(tiles.keys());
+  /* The wall holds pictures only. Pick the number of columns that hangs them largest without leaving the last row sparse. */
+  const count = cards.length; let top = -1;
+  for (let c = 2; c <= count; c++) {
+    const r = Math.ceil(count / c), full = (count - (r - 1) * c) / c, score = Math.min(W / c / 1.15, H / r) * (.75 + .25 * full);
+    if (score > top) top = score, cols = c, rows = r;
+  }
+  const free = new Set(cards.keys());                      /* spread out, so pictures from one thread don't sit in a row */
   cards.forEach((c, n) => {
     const u = (.5 + (n + 1) * .7549) % 1 * cols, v = (.5 + (n + 1) * .5698) % 1 * rows;
     let best = -1, near = 1e9;
     for (const s of free) { const d = Math.hypot(s % cols + .5 - u, Math.floor(s / cols) + .5 - v); if (d < near) near = d, best = s; }
     c.slot = best; free.delete(best);
   });
-  const rest = [...free]; tiles.forEach(t => { if (!t.item) t.slot = rest.shift(); });
 }
 new ResizeObserver(measure).observe(stage);
 
@@ -300,17 +303,20 @@ function face(n) {            /* turn the orbit until a card is at the front */
   const c = cards[n], y = -Math.atan2(c.x, c.z);
   target = {ry: ry + Math.atan2(Math.sin(y - ry), Math.cos(y - ry)), rx: Math.asin(c.y) }; vx = vy = 0;
 }
+const BLANK = .4;      /* how see-through the orbit's placeholders are: 0 is invisible, 1 is solid */
 function draw() {
-  const t = k * k * (3 - 2 * k), rad = Math.min(W * .4, H * .37), size = rad / 330 * (small ? 1.25 : 1.05);
+  const wall = k * k * (3 - 2 * k), edge = small ? 8 : 16, rad = Math.min(W * .4, H * .37), size = rad / 330 * (small ? 1.25 : 1.05);
   const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx), usable = H - 10;
   const wide = W > 760, PW = Math.min(520, W - 20), limit = H - (wide ? 20 : 120);
   const goalTall = Math.min(limit, need + 128); tall = !tall || still ? goalTall : tall + (goalTall - tall) * .14;
   const hw = PW / 2 + 14, hh = tall / 2 + 8; let from = null;
   for (const o of tiles) {
+    const t = o.item ? wall : 0;                            /* placeholders stay in the orbit and fade out */
+    if (!o.item) { o.el.style.opacity = (BLANK * clamp(1 - wall * 1.8)).toFixed(3); if (wall === 1) continue; }
     const x = o.x * cy + o.z * sy, z0 = o.z * cy - o.x * sy, y = o.y * cx - z0 * sx, z = o.y * sx + z0 * cx, f = 2.6 / (2.6 - z);
-    const row = Math.floor(o.slot / cols), short = row === rows - 1 ? rows * cols - TOTAL : 0;   /* centre the last row */
-    const gx = ((o.slot % cols + short / 2 + .5) / cols - .5) * W, gy = ((row + .5) / rows - .5) * usable;
-    const gs = Math.min(W / cols * .9 / o.w, usable / rows * .9 / o.h);
+    const row = Math.floor(o.slot / cols), short = row === rows - 1 ? rows * cols - cards.length : 0;   /* centre the last row */
+    const gx = ((o.slot % cols + short / 2 + .5) / cols - .5) * (W - edge * 2), gy = ((row + .5) / rows - .5) * usable;
+    const gs = Math.min((W - edge * 2) / cols * .9 / o.w, usable / rows * .9 / o.h);
     let X = x * rad * f * 1.12 * (1 - t) + gx * t, Y = (y * rad * f) * (1 - t) + gy * t, S = f * size * (1 - t) + gs * t;
     if (push && o !== cards[shown]) {
       const p = settle(clamp(push * 1.35 - Math.hypot(X / W, Y / H) * .5));   /* nearest cards move first */
@@ -326,7 +332,7 @@ function draw() {
     o.X = X; o.Y = Y; o.S = S;
     if (o === cards[shown]) from = {X, Y, w: o.w * S, h: o.h * S};
     o.el.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${S.toFixed(3)})`;
-    o.el.style.setProperty('--shade', (.8 * Math.pow((1 - z) / 2, .9) * (1 - t) + (o.item ? 0 : .6 * t)).toFixed(3));   /* further back is darker */
+    o.el.style.setProperty('--shade', (.8 * Math.pow((1 - z) / 2, .9) * (1 - t)).toFixed(3));   /* further back is darker */
     o.el.style.zIndex = Math.round(z * 50 + 50) + (o.item && push > .5 ? 101 : 0);
   }
   drawLines();
