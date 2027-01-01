@@ -90,14 +90,14 @@ footer a{grid-column:1;grid-row:1;justify-self:start}
 #words{position:relative;isolation:isolate;margin:0;padding:52px 0 0;font:400 16px/1.6 'Open Sans',sans-serif;letter-spacing:0;text-transform:none;color:#4c5563}
 /* the quote mark sits behind the words; opacity: 0 is invisible, 1 is solid */
 #words::before{content:"\201C";position:absolute;z-index:-1;left:-8px;top:-24px;height:120px;overflow:hidden;font:700 240px/1 Montserrat,sans-serif;letter-spacing:0;color:var(--blank);opacity:.1}
-@media(max-width:520px){header{padding:12px}#name{width:100%}footer{padding:12px 12px 16px;gap:12px 8px}#hint{grid-column:1/-1}footer .btn,#feed{grid-row:2}#words{font-size:15px}#words::before{font-size:192px;top:-14px}#words{padding-top:44px}.bar button,.bar .btn{padding:8px 11px}}
+@media(max-width:520px){header{padding:12px}#name{width:100%}#mode{order:1}#pause{order:2}footer{padding:12px 12px 16px;gap:12px 8px}#hint{grid-column:1/-1}footer .btn,#feed{grid-row:2}#words{font-size:15px}#words::before{font-size:192px;top:-14px}#words{padding-top:44px}.bar button,.bar .btn{padding:8px 11px}}
 </style>
 </head>
 <body>
 <header>
   <div id="name"><h1>Who’s inspiring me?</h1><p>Images © their respective owners</p></div>
-  <button id="mode">Hang the collection</button>
   <button id="pause"></button>
+  <button id="mode">Examine the collection</button>
 </header>
 <main id="room">
   <div id="stage"><svg id="lines" aria-hidden="true"></svg></div>
@@ -398,7 +398,7 @@ addEventListener('pointerup', up); addEventListener('pointercancel', up);
 /* Modes */
 function setMode(wall) {
   goal = wall ? 1 : 0; target = null; vx = vy = 0;
-  $('mode').textContent = wall ? 'Back to orbit' : 'Hang the collection';
+  $('mode').textContent = wall ? 'Back to play' : 'Examine the collection';
   $('pause').hidden = !!wall; $('pause').style.display = wall ? 'none' : '';
   hint(); if (wanted >= 0) face(wanted);
   stage.classList.toggle('wall', !!wall);
