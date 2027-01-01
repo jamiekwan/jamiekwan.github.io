@@ -61,10 +61,10 @@ footer a{grid-column:1;grid-row:1;justify-self:start}
 #panel :focus-visible{outline-color:currentColor}
 .dragging #panel{pointer-events:none}
 .bar{display:flex;align-items:center;gap:8px;flex:none}
-.bar p{margin:0 auto 0 0;font:500 17px/1.3 Montserrat,sans-serif;letter-spacing:0;text-transform:none}
+.bar p{margin:0 auto 0 0;font:500 17px/1.3 Montserrat,sans-serif;letter-spacing:0;text-transform:none;padding-left:70px}   /* lines up with the text in a Threads embed, whose corners are 12px */
 #out{gap:8px}
 #out svg{width:14px;height:14px;fill:currentColor;flex:none}
-.frame{position:relative;background:#fff;color:#333;border-radius:6px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.frame{position:relative;background:#fff;color:#333;border-radius:12px;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 #live{position:absolute;left:0;top:0;width:100%;visibility:hidden}
 #live.ready{position:static;visibility:visible}
 #live iframe{display:block;width:100%;height:480px;border:0}
